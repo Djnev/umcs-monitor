@@ -22,7 +22,7 @@ const urls=[
   "https://www.umcs.pl/pl/ha.htm",
   "https://www.umcs.pl/pl/wydzial-nauk-o-ziemi-i-gospodarki-przestrzennej-umcs-w-lublinie,47.htm",
   "https://www.umcs.pl/pl/wydzial-prawa-i-administracji-umcs-w-lublinie,50.htm",
-  "https://www.umcs.pl/pl/kursyjezykowe.htm",
+  "https://www.umcs.pl/pl/cnicjo.htm",
   "https://www.umcs.pl/pl/uchwaly-zarzadzenia-pisma-okolne,2499.htm",
   "https://bip.umcs.pl/",
   "https://www.umcs.pl/pl/harmonogram-roku-akademickiego,120.htm"
@@ -30,12 +30,14 @@ const urls=[
 const failed=[],news=[],seen=new Set();
 async function scan(i){const url=urls[i];
  const page=await links(url);
- if(!page.length){failed.push(i);return}
- const feeds=[...new Set(page.filter(([t])=>/^(aktualności|tablica ogłoszeń|ogłoszenia|komunikaty|zarządzenia rektora)$/i.test(t)).map(x=>x[1]))].slice(0,4);
+ if(i===0){const bip=page.find(([t,u])=>/^(bip|biuletyn informacji publicznej)$/i.test(t)&&u.startsWith('https:'));if(bip)urls[15]=bip[1]}
+ if(!page.length&&i!==13){failed.push(i);return}
+ const feeds=i===13?[home+"ogloszenia-cnicjo-umcs-w-lublinie,10496,1.lhtm",home+"wydarzenia,5521,1.lhtm"]:[...new Set(page.filter(([t])=>/^(aktualności|tablica ogłoszeń|ogłoszenia|komunikaty|zarządzenia rektora)$/i.test(t)).map(x=>x[1]))].slice(0,4);
+ if(i===15&&!page.some(([t])=>/zarządzen|aktualnoś|akty prawne/i.test(t)))failed.push(i);
  if(!feeds.length&&i<14)failed.push(i);
  for(const feed of feeds){const a=await links(feed);if(!a.length&&!failed.includes(i))failed.push(i);page.push(...a)}
  for(const [t,u] of page)if(/(godzin|dni|dzień).{0,30}(rektorsk|dziekańsk|woln)|odwoł.{0,32}zaję|przenies.{0,32}zaję|zmian.{0,40}(zaję|planu|harmonogram)|organizacj.{0,15}roku akademick|zarządzenie nr/i.test(t)&&!seen.has(i+u)){seen.add(i+u);news.push([i,t,u])}
 }
 for(let i=0;i<urls.length;i+=3)await Promise.all(urls.slice(i,i+3).map((_,k)=>scan(i+k)));
-console.log({failed,matches:news.length});
+console.log({failed,matches:news.length,bip:urls[15]});
 fs.writeFileSync('public/report.json',JSON.stringify({urls,failed,news,time:new Date()}));
