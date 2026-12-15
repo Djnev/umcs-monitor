@@ -36,7 +36,7 @@ async function scan(i){const url=urls[i];
  if(i===15&&!page.some(([t])=>/zarządzen|aktualnoś|akty prawne/i.test(t)))failed.push(i);
  if(!feeds.length&&i<14)failed.push(i);
  for(const feed of feeds){const a=await links(feed);if(!a.length&&!failed.includes(i))failed.push(i);page.push(...a)}
- for(const [t,u] of page)if(/(godzin|dni|dzień).{0,30}(rektorsk|dziekańsk|woln)|odwoł.{0,32}zaję|przenies.{0,32}zaję|zmian.{0,40}(zaję|planu|harmonogram)|organizacj.{0,15}roku akademick|zarządzenie nr/i.test(t)&&!seen.has(i+u)){seen.add(i+u);news.push([i,t,u])}
+ for(const [t,u] of page)if(/(godzin|dni|dzień|dnia).{0,30}(rektorsk|dziekańsk|woln)|przerw.{0,18}(świątecz|zimow|wiosenn|międzysemestral|w zajęciach)|wakacje (zimowe|wiosenne)|zawiesze.{0,15}zaję|woln.{0,12}od zaję|odwoł.{0,32}zaję|przenies.{0,32}zaję|zmian.{0,40}(zaję|planu|harmonogram)|organizacj.{0,15}roku akademick|zarządzenie nr/i.test(t)&&!seen.has(i+u)){seen.add(i+u);news.push([i,t,u])}
 }
 for(let i=0;i<urls.length;i+=3)await Promise.all(urls.slice(i,i+3).map((_,k)=>scan(i+k)));
 console.log({failed,matches:news.length,bip:urls[15]});
