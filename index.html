@@ -32,13 +32,14 @@ const gaps=report.failed,stamp=new Date(report.time);
 $('stamp').innerHTML=scanned?((now-stamp>21600000?'⚠ Older scan · ':'Last scan · ')+date(stamp,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · <a href="#coverage">'+(gaps.length?'⚠ '+gaps.length+' sources incomplete':'View sources')+'</a>'):'⚠ Scan unavailable · saved calendar only';
 $('stamp').onclick=()=>$('coverage').open=true;
 $('sources').innerHTML=report.urls.map((u,i)=>'<a href="'+esc(u)+'">'+(gaps.includes(i)?'⚠ Incomplete · ':'')+esc(i?units[i]:'UMCS')+' ↗</a>').join('');
+events.push(['2026-12-17','2026-12-17','Dean’s hours from 16:45 · Faculty Christmas Eve','https://www.umcs.pl/pl/aktualnosci,54,zaproszenie-na-wigilie-wydzialowa,193721.chtm',1]);
 events.push(['2026-12-16','2026-12-16','Dean’s hours · 11:30–12:15','https://www.umcs.pl/pl/aktualnosci,59,godzina-dziekanska-16-12-2026,194005.chtm',4]);
 const priority=e=>e.verified?!/exams/i.test(e.t):/(godzin|dni|dzień|dnia).{0,30}(rektorsk|dziekańsk|woln)|przerw.{0,18}(świątecz|zimow|wiosenn|międzysemestral|w zajęciach)|wakacje (zimowe|wiosenne)|zawiesze.{0,15}zaję|woln.{0,12}od zaję/i.test(e.t)&&!/woln.{0,10}od pracy/i.test(e.t);
 const known=events.map(([a,b,t,u,i])=>({a,b,t,u,i,verified:true})),board=[];
 const seen=new Set();
 for(const [i,title,u] of report.news){
  const t=title.replace(/^(?:OGÓLNY\s+)?(?:\d\d\.\d\d\.\d\d\s+)?/i,'').trim(),key=t.replace(/\s+\d\d\.\d\d\.\d\d$/,'').toLowerCase();
- if(u.includes('194005.chtm'))continue;
+ if(u.includes('194005.chtm')||u.includes('193721.chtm'))continue;
  if(key.includes('godziny rektorskie - 16 grudnia od 12.00 do 16.00')&&/\.12\.26\b/.test(title)||u.includes('193914.chtm'))continue;
  if(seen.has(i+key))continue;seen.add(i+key);
  const [a,b]=range(t);board.push({i,t,u,a,b});
@@ -47,7 +48,7 @@ const icon='<svg viewBox="0 0 240 200" fill="none" aria-hidden="true"><circle cx
 const when=e=>e.a<=today&&e.b>=today?'Today':e.a===tom?'Tomorrow':e.a?fmt(e.a):'Check date',tone=e=>when(e)==='Today'?'hot':when(e)==='Tomorrow'?'soon':'';
 function row(e){
  const scope=e.i?units[e.i]:'University-wide';
- return '<a class="item '+tone(e)+'" target="_blank" rel="noopener" href="'+esc(e.u)+'">'+(e.a?'<div class="tile">'+date(e.a,{month:'short'})+'<strong>'+Number(e.a.slice(8))+'</strong></div>':'')+'<div><small>'+when(e)+(e.b!==e.a?' · through '+date(e.b):'')+'</small><b>'+esc(e.t)+'</b><span>'+esc(scope)+(e.verified?' · Confirmed':' · Official headline')+'</span></div><i>↗</i></a>'
+ return '<a class="item '+tone(e)+'" target="_blank" rel="noopener" href="'+esc(e.u)+'">'+(e.a?'<div class="tile">'+date(e.a,{month:'short'})+'<strong>'+Number(e.a.slice(8))+'</strong></div>':'')+'<div><small>'+when(e)+(e.b!==e.a?' · through '+date(e.b):'')+'</small><b>'+esc(e.t)+'</b><span>'+esc(scope)+(e.u.includes('193721.chtm')?' · End time not stated. Staff gathering at 18:00, ground floor.':'')+(e.verified?' · Confirmed':' · Official headline')+'</span></div><i>↗</i></a>'
 }
 function draw(){
  const all=[...known,...board].filter(e=>!+f.value||!e.i||e.i===+f.value||e.i>=14).sort((a,b)=>(a.a||'z').localeCompare(b.a||'z'));
