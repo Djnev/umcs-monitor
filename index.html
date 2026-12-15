@@ -2,12 +2,12 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#192844;font:15px/1.48 system-ui,sans-serif}main,nav{max-width:1160px;margin:auto;padding:0 24px}nav,aside,.line,.tabs,.item{display:flex;align-items:center;gap:12px}nav{height:76px}nav strong{font-size:21px;letter-spacing:-.7px}nav span{margin-left:auto;font-size:13px;color:#516079}nav svg{background:#234ecc;color:white;padding:7px;border-radius:12px;width:39px}aside{justify-content:space-between;margin:0 0 16px;flex-wrap:wrap}select,input,button{font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid #d5dce9;border-radius:10px;padding:10px;font-size:14px;max-width:100%}select{font-weight:600;width:310px}a{color:#224cbb;text-decoration:none}a:hover{text-decoration:underline}h1,h2,p{margin:0}h2{font-size:20px;letter-spacing:-.5px}h1{font-size:clamp(29px,4vw,47px);line-height:1.13;letter-spacing:-1.4px;margin:12px 0}small,.tag{font-weight:720;letter-spacing:1px;font-size:11px;text-transform:uppercase}.tag{display:inline-block;background:#ffdd7b;color:#462e07;border-radius:6px;padding:5px 9px}#hero{background:#172d62;color:white;border-radius:22px;position:relative;overflow:hidden;padding:28px 32px;isolation:isolate}#hero div{max-width:70%}#hero svg{position:absolute;right:4%;top:50%;transform:translateY(-50%);height:97%;width:29%;z-index:-1}#hero a{display:inline-block;color:white;border-bottom:1px solid #9db8fa;margin-top:18px;font-size:14px;font-weight:650}#hero p{color:#e2ebff;font-size:17px}.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;margin-top:20px;align-items:start}article,details{background:white;border:1px solid #e0e5ef;border-radius:18px;padding:21px;min-width:0}details{margin:18px 0}summary{cursor:pointer;font-weight:650}.tabs{gap:4px;margin:16px 0;flex-wrap:wrap}.tabs button{border:0;padding:8px 10px;background:#f1f4fa;font-weight:600;font-size:13px}.tabs [aria-pressed=true]{background:#244fc6;color:white}.item{align-items:flex-start;border-top:1px solid #e8ebf3;padding:16px 0;color:inherit;overflow-wrap:anywhere}.item:last-child{padding-bottom:0}.item b{display:block;line-height:1.4;margin:4px 0}.item span,footer,#stamp{font-size:13px;color:#58667f}.item i{font-style:normal;color:#4668b3;margin-left:auto}.item small{color:#3153a4}.hot small{color:#b52532}.soon small{color:#995100}.tile{background:#ecf2ff;color:#2148ac;min-width:52px;padding:6px;text-align:center;border-radius:10px;font-weight:720;font-size:11px;text-transform:uppercase}.tile strong{display:block;font-size:22px;line-height:1.15}.hot .tile{background:#ffeaec;color:#b52532}.soon .tile{background:#fff1cf;color:#905000}.line{justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}#stamp{font-variant-numeric:tabular-nums}#stamp a{color:#8e4900;font-weight:650}footer{margin:12px 0 40px}#sources a{display:block;padding:5px}.empty{padding:18px 0;color:#52617d}input{padding:7px;font-size:13px}#feed{max-height:680px;overflow:auto}#hero.today{background:#82263a}#hero.today .tag{background:white;color:#942339}
 @media(max-width:780px){.grid{grid-template-columns:1fr}nav,main{padding:0 14px}nav{height:65px}nav span{max-width:125px;text-align:right;font-size:12px}nav strong{font-size:18px}#hero{padding:20px}#hero div{max-width:100%}#hero svg{width:93px;right:0;top:24px;opacity:.32}article{padding:16px}select{width:100%}.tabs button{font-size:12px;padding:8px}#hero p{font-size:15px}.grid{gap:14px;margin-top:14px}}
-</style>
+#hero .extra{display:block;width:fit-content;max-width:70%;color:#14234a;background:#ffe69a;border:0;border-radius:10px;padding:12px 15px;font-size:16px} @media(max-width:780px){#hero .extra{max-width:100%}}</style>
 <nav><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 15h6l4-10 7 22 5-12h6"/></svg><strong>UMCS Monitor</strong><span id="date"></span></nav>
 <main><aside><select aria-label="Faculty" id="faculty"></select><div id="stamp">Loading latest scan…</div></aside>
 <section id="hero" aria-live="polite"></section>
-<div class="grid"><article><h2>Teaching alerts</h2><div class="tabs" id="tabs"></div><div id="feed" aria-live="polite"></div></article>
-<article><div class="line"><h2>Agenda</h2><input id="from" type="date" aria-label="Show events from"></div><div id="agenda"></div></article></div>
+<div class="grid"><article><h2>Rector’s hours, Dean’s hours & days off</h2><div class="tabs" id="tabs"></div><div id="feed" aria-live="polite"></div></article>
+<article><div class="line"><h2>Breaks & days off</h2><input id="from" type="date" aria-label="Show events from"></div><div id="agenda"></div></article></div>
 <details id="coverage"><summary>Sources & scan coverage</summary><p id="sources"></p></details>
 <footer><a href="https://github.com/jdudek1985-cmyk/umcs-monitor/actions/workflows/monitor.yml">Run a new check on GitHub ↗</a> · Europe/Warsaw<br>Dates from headlines are estimates. Check the original for groups and times. No alert does not confirm that classes take place.</footer></main>
 <script type=module>
@@ -32,10 +32,13 @@ const gaps=report.failed,stamp=new Date(report.time);
 $('stamp').innerHTML=scanned?((now-stamp>21600000?'⚠ Older scan · ':'Last scan · ')+date(stamp,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · <a href="#coverage">'+(gaps.length?'⚠ '+gaps.length+' sources incomplete':'View sources')+'</a>'):'⚠ Scan unavailable · saved calendar only';
 $('stamp').onclick=()=>$('coverage').open=true;
 $('sources').innerHTML=report.urls.map((u,i)=>'<a href="'+esc(u)+'">'+(gaps.includes(i)?'⚠ Incomplete · ':'')+esc(i?units[i]:'UMCS')+' ↗</a>').join('');
-const known=events.map(([a,b,t,u])=>({a,b,t,u,i:0,verified:true})),board=[];
+events.push(['2026-12-16','2026-12-16','Dean’s hours · 11:30–12:15','https://www.umcs.pl/pl/aktualnosci,59,godzina-dziekanska-16-12-2026,194005.chtm',4]);
+const priority=e=>e.verified?!/exams/i.test(e.t):/(godzin|dni|dzień|dnia).{0,30}(rektorsk|dziekańsk|woln)|przerw.{0,18}(świątecz|zimow|wiosenn|międzysemestral|w zajęciach)|wakacje (zimowe|wiosenne)|zawiesze.{0,15}zaję|woln.{0,12}od zaję/i.test(e.t)&&!/woln.{0,10}od pracy/i.test(e.t);
+const known=events.map(([a,b,t,u,i])=>({a,b,t,u,i,verified:true})),board=[];
 const seen=new Set();
 for(const [i,title,u] of report.news){
  const t=title.replace(/^(?:OGÓLNY\s+)?(?:\d\d\.\d\d\.\d\d\s+)?/i,'').trim(),key=t.replace(/\s+\d\d\.\d\d\.\d\d$/,'').toLowerCase();
+ if(u.includes('194005.chtm'))continue;
  if(key.includes('godziny rektorskie - 16 grudnia od 12.00 do 16.00')&&/\.12\.26\b/.test(title)||u.includes('193914.chtm'))continue;
  if(seen.has(i+key))continue;seen.add(i+key);
  const [a,b]=range(t);board.push({i,t,u,a,b});
@@ -47,16 +50,20 @@ function row(e){
  return '<a class="item '+tone(e)+'" target="_blank" rel="noopener" href="'+esc(e.u)+'">'+(e.a?'<div class="tile">'+date(e.a,{month:'short'})+'<strong>'+Number(e.a.slice(8))+'</strong></div>':'')+'<div><small>'+when(e)+(e.b!==e.a?' · through '+date(e.b):'')+'</small><b>'+esc(e.t)+'</b><span>'+esc(scope)+(e.verified?' · Confirmed':' · Official headline')+'</span></div><i>↗</i></a>'
 }
 function draw(){
- const list=[...known,...board.filter(e=>!+f.value||!e.i||e.i===+f.value||e.i>=14)].sort((a,b)=>(a.a||'z').localeCompare(b.a||'z'));
+ const all=[...known,...board].filter(e=>!+f.value||!e.i||e.i===+f.value||e.i>=14).sort((a,b)=>(a.a||'z').localeCompare(b.a||'z'));
+ const list=all.filter(priority);
  const upcoming=list.filter(e=>e.b>=today),active=upcoming.filter(e=>e.a<=today),next=upcoming.filter(e=>e.a===tom);
- const featured=upcoming.find(e=>e.verified&&e.a<=tom)||active[0]||next[0]||upcoming[0];
+ const featured=active[0]||next[0]||upcoming[0];
  const hero=$('hero');hero.className=featured&&tone(featured)==='hot'?'today':'';
  hero.innerHTML=featured?icon+'<div><span class="tag">'+when(featured)+' · '+(featured.i?'Faculty notice':'University-wide')+'</span><h1>'+esc(featured.t)+'</h1><p>'+fmt(featured.a)+(featured.b!==featured.a?' – '+fmt(featured.b):'')+' · '+(featured.i?esc(units[featured.i]):featured.t.includes('Rector')?'No classes during these hours':'All faculties')+'</p><a href="'+esc(featured.u)+'" target="_blank" rel="noopener">View official notice ↗</a></div>':'<h2>No upcoming dated events</h2>Review undated notices below.';
- const groups={Upcoming:upcoming.filter(e=>e.a<=plus(7)),Today:active,Tomorrow:next,Review:list.filter(e=>!e.a),Past:list.filter(e=>e.b<today).reverse()};
+ if(featured)for(const e of upcoming.filter(e=>e!==featured&&e.a<=tom)){
+ const a=document.createElement('a');a.className='extra';a.href=e.u;a.textContent=when(e)+' · '+e.t+' · '+(e.i?units[e.i]:'University-wide')+' ↗';hero.append(a)
+ }
+ const groups={Upcoming:upcoming.filter(e=>e.a<=plus(30)),Today:active,Tomorrow:upcoming.filter(e=>e.a<=tom&&e.b>=tom),Review:list.filter(e=>!e.a),Other:all.filter(e=>!priority(e)),Past:list.filter(e=>e.b<today).reverse()};
  $('tabs').replaceChildren();for(const [name,arr] of Object.entries(groups)){let btn=document.createElement('button');btn.textContent=name+' '+arr.length;btn.setAttribute('aria-pressed',name===filter);btn.onclick=()=>{filter=name;draw()};$('tabs').append(btn)}
  const show=groups[filter];
- $('feed').innerHTML=(filter==='Upcoming'?'<small>Next 7 days</small>':'')+(show.map(row).join('')||'<p class="empty">No matching alerts. Check Review for undated notices.</p>');$('feed').scrollTop=0;
- $('agenda').innerHTML=list.filter(e=>e.b>=(start.value||today)&&e.verified).map(row).join('')||'<p class="empty">No confirmed calendar entries.</p>';
+ $('feed').innerHTML=(filter==='Other'?'<small>Individual changes, exams & orders</small>':filter==='Upcoming'?'<small>Next 30 days</small>'+ (groups.Review.length?' <a href="#" id="pending">Check '+groups.Review.length+' undated notices</a>':'')+'':'')+(show.map(row).join('')||'<p class="empty">No matching alerts. Check Review for undated notices.</p>');$('feed').scrollTop=0;if($('pending'))$('pending').onclick=ev=>{ev.preventDefault();filter='Review';draw()};
+ $('agenda').innerHTML=list.filter(e=>e.b>=(start.value||today)&&/break|woln|przerw|wakacje/i.test(e.t)).map(row).join('')||'<p class="empty">No confirmed calendar entries.</p>';
 }
 f.onchange=()=>{filter='Upcoming';draw()};start.onchange=draw;draw();setTimeout(()=>location.reload(),1800000);
 </script></html>
